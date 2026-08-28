@@ -1,0 +1,612 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#111827" />
+  <title>The Exit Plan</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icon.svg" />
+  <style>
+    :root {
+      --bg: #0b1020;
+      --panel: #121a2b;
+      --panel-2: #182235;
+      --text: #f7f8fb;
+      --muted: #a9b4c7;
+      --line: #2a3852;
+      --accent: #7dd3fc;
+      --accent-soft: rgba(125, 211, 252, .12);
+      --success: #86efac;
+      --warning: #fde68a;
+      --danger: #fca5a5;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    button, input, select { font: inherit; }
+
+    .app {
+      width: min(760px, 100%);
+      margin: 0 auto;
+      padding: 18px 14px 80px;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: flex-start;
+      margin-bottom: 16px;
+    }
+
+    h1 {
+      font-size: 1.75rem;
+      margin: 0 0 4px;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: .95rem;
+    }
+
+    .today-badge {
+      background: var(--panel-2);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 8px 12px;
+      color: var(--muted);
+      font-size: .85rem;
+      white-space: nowrap;
+    }
+
+    .grid {
+      display: grid;
+      gap: 10px;
+    }
+
+    .summary {
+      grid-template-columns: repeat(3, 1fr);
+      margin-bottom: 14px;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 14px;
+    }
+
+    .metric {
+      text-align: center;
+      min-width: 0;
+    }
+
+    .metric .label {
+      color: var(--muted);
+      font-size: .72rem;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+
+    .metric .value {
+      font-size: 1.45rem;
+      font-weight: 800;
+      margin-top: 4px;
+      word-break: break-word;
+    }
+
+    .progress {
+      height: 12px;
+      background: var(--panel-2);
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 6px 0 18px;
+      border: 1px solid var(--line);
+    }
+
+    .progress > div {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      transition: width .2s ease;
+    }
+
+    .section-title {
+      margin: 20px 2px 9px;
+      font-size: .92rem;
+      font-weight: 800;
+      color: #dbeafe;
+    }
+
+    .tasks {
+      display: grid;
+      gap: 9px;
+    }
+
+    .task {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-height: 56px;
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: var(--panel);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .task.checked {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+    }
+
+    .task input {
+      width: 22px;
+      height: 22px;
+      accent-color: var(--accent);
+      flex: 0 0 auto;
+    }
+
+    .task .name {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .points {
+      font-weight: 800;
+      color: #dbeafe;
+    }
+
+    .two-col {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .message {
+      margin-top: 18px;
+      line-height: 1.45;
+    }
+
+    .message strong {
+      display: block;
+      margin-bottom: 5px;
+    }
+
+    .controls {
+      display: flex;
+      gap: 10px;
+      margin-top: 18px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      border: 1px solid var(--line);
+      color: var(--text);
+      background: var(--panel);
+      border-radius: 14px;
+      padding: 11px 14px;
+      min-height: 44px;
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    .btn.primary {
+      background: var(--accent);
+      color: #07111c;
+      border-color: var(--accent);
+    }
+
+    .btn.danger { color: var(--danger); }
+
+    .week-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .day {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 9px 4px;
+      text-align: center;
+      background: var(--panel-2);
+      min-width: 0;
+    }
+
+    .day.today {
+      border-color: var(--accent);
+    }
+
+    .day .dname {
+      font-size: .68rem;
+      color: var(--muted);
+    }
+
+    .day .dscore {
+      font-weight: 800;
+      font-size: .88rem;
+      margin-top: 3px;
+    }
+
+    .reward {
+      font-size: 1.05rem;
+      font-weight: 800;
+      margin-top: 6px;
+    }
+
+    .xp-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .xp-row select {
+      width: 100%;
+      border: 1px solid var(--line);
+      background: var(--panel-2);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 10px 12px;
+      min-height: 44px;
+    }
+
+    .history {
+      margin-top: 12px;
+      display: grid;
+      gap: 8px;
+    }
+
+    .history-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      border-top: 1px solid var(--line);
+      padding-top: 9px;
+      color: var(--muted);
+      font-size: .9rem;
+    }
+
+    .tiny {
+      color: var(--muted);
+      font-size: .78rem;
+      line-height: 1.4;
+      margin-top: 10px;
+    }
+
+    @media (max-width: 520px) {
+      .summary { grid-template-columns: 1fr 1fr; }
+      .summary .metric:last-child { grid-column: 1 / -1; }
+      .two-col { grid-template-columns: 1fr; }
+      .week-grid { gap: 4px; }
+      .day { padding: 8px 2px; }
+      .topbar { align-items: stretch; flex-direction: column; }
+      .today-badge { align-self: flex-start; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <div>
+        <h1>🎮 The Exit Plan</h1>
+        <div class="subtitle">Win today. Build the exit.</div>
+      </div>
+      <div id="todayLabel" class="today-badge"></div>
+    </header>
+
+    <section class="grid summary">
+      <div class="card metric">
+        <div class="label">Today</div>
+        <div id="todayScore" class="value">0 / 100</div>
+      </div>
+      <div class="card metric">
+        <div class="label">Weekly</div>
+        <div id="weeklyScore" class="value">0 / 500</div>
+      </div>
+      <div class="card metric">
+        <div class="label">Exit XP</div>
+        <div id="exitXp" class="value">0 XP</div>
+      </div>
+    </section>
+
+    <div class="progress" aria-label="Today's progress">
+      <div id="progressBar"></div>
+    </div>
+
+    <div class="section-title">Morning missions</div>
+    <section class="tasks">
+      <label class="task"><input type="checkbox" data-key="wake" data-points="10"><span class="name">🌅 Wake up before 7 AM</span><span class="points">+10</span></label>
+      <label class="task"><input type="checkbox" data-key="exercise" data-points="10"><span class="name">🏃 Exercise</span><span class="points">+10</span></label>
+      <label class="task"><input type="checkbox" data-key="busWork" data-points="5"><span class="name">🚌 Catch planned bus to work</span><span class="points">+5</span></label>
+      <label class="task"><input type="checkbox" data-key="onTime" data-points="15"><span class="name">⏰ Reach work on time</span><span class="points">+15</span></label>
+    </section>
+
+    <div class="section-title">Work checkpoints</div>
+    <section class="tasks two-col">
+      <label class="task"><input type="checkbox" data-key="q1" data-points="10"><span class="name">🟢 Quarter 1</span><span class="points">+10</span></label>
+      <label class="task"><input type="checkbox" data-key="q2" data-points="10"><span class="name">🟡 Quarter 2</span><span class="points">+10</span></label>
+      <label class="task"><input type="checkbox" data-key="q3" data-points="10"><span class="name">🟠 Quarter 3</span><span class="points">+10</span></label>
+      <label class="task"><input type="checkbox" data-key="q4" data-points="10"><span class="name">🏁 Quarter 4</span><span class="points">+10</span></label>
+    </section>
+
+    <div class="section-title">Finish the day</div>
+    <section class="tasks">
+      <label class="task"><input type="checkbox" data-key="leave" data-points="5"><span class="name">🚪 Leave work on time</span><span class="points">+5</span></label>
+      <label class="task"><input type="checkbox" data-key="busHome" data-points="5"><span class="name">🚌 Bus home</span><span class="points">+5</span></label>
+      <label class="task"><input type="checkbox" data-key="sleep" data-points="10"><span class="name">😴 Sleep by 10 PM</span><span class="points">+10</span></label>
+    </section>
+
+    <section class="card message">
+      <strong id="rankText">🎮 Start</strong>
+      <div id="motivationText">First mission: collect 10 points. Focus only on the next checkpoint.</div>
+    </section>
+
+    <div class="section-title">This week</div>
+    <section class="card">
+      <div id="weekGrid" class="week-grid"></div>
+      <div id="rewardText" class="reward">No reward unlocked yet.</div>
+      <div class="tiny">300+ snack • 350+ movie + food • 400+ dinner/outing • 450+ bigger activity • 480+ day-off adventure</div>
+    </section>
+
+    <div class="section-title">🚀 Exit XP</div>
+    <section class="card">
+      <div class="xp-row">
+        <select id="xpAction">
+          <option value="5">Tailor resume/application (+5)</option>
+          <option value="10">Apply to a good job (+10)</option>
+          <option value="10">Message recruiter/hiring manager (+10)</option>
+          <option value="15">Networking/referral conversation (+15)</option>
+          <option value="30">Interview (+30)</option>
+          <option value="10">Portfolio/project hour (+10)</option>
+          <option value="5">Relevant learning, 30 min (+5)</option>
+        </select>
+        <button id="addXp" class="btn primary" type="button">Add XP</button>
+      </div>
+      <div id="xpHistory" class="history"></div>
+    </section>
+
+    <div class="controls">
+      <button id="prevDay" class="btn" type="button">← Previous day</button>
+      <button id="todayBtn" class="btn" type="button">Today</button>
+      <button id="nextDay" class="btn" type="button">Next day →</button>
+      <button id="resetDay" class="btn danger" type="button">Reset selected day</button>
+    </div>
+
+    <div class="tiny">
+      Your data is stored locally in this browser on this device. It does not upload anywhere.
+    </div>
+  </main>
+
+  <script>
+    const STORAGE_KEY = "exitPlanGameData_v1";
+    const tasks = [...document.querySelectorAll('input[type="checkbox"][data-key]')];
+    const todayScore = document.getElementById('todayScore');
+    const weeklyScore = document.getElementById('weeklyScore');
+    const exitXp = document.getElementById('exitXp');
+    const progressBar = document.getElementById('progressBar');
+    const rankText = document.getElementById('rankText');
+    const motivationText = document.getElementById('motivationText');
+    const todayLabel = document.getElementById('todayLabel');
+    const weekGrid = document.getElementById('weekGrid');
+    const rewardText = document.getElementById('rewardText');
+    const xpAction = document.getElementById('xpAction');
+    const addXp = document.getElementById('addXp');
+    const xpHistory = document.getElementById('xpHistory');
+
+    let selectedDate = startOfToday();
+    let state = loadState();
+
+    function startOfToday() {
+      const d = new Date();
+      d.setHours(0,0,0,0);
+      return d;
+    }
+
+    function dateKey(date) {
+      const y = date.getFullYear();
+      const m = String(date.getMonth() + 1).padStart(2, '0');
+      const d = String(date.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function parseDateKey(key) {
+      const [y,m,d] = key.split('-').map(Number);
+      return new Date(y, m - 1, d);
+    }
+
+    function loadState() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY)) || { days: {}, xp: [] };
+      } catch {
+        return { days: {}, xp: [] };
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function ensureDay(key) {
+      if (!state.days[key]) state.days[key] = { tasks: {} };
+      return state.days[key];
+    }
+
+    function scoreForDay(key) {
+      const day = state.days[key];
+      if (!day) return 0;
+      return tasks.reduce((sum, task) => {
+        return sum + (day.tasks[task.dataset.key] ? Number(task.dataset.points) : 0);
+      }, 0);
+    }
+
+    function mondayOf(date) {
+      const d = new Date(date);
+      d.setHours(0,0,0,0);
+      const day = d.getDay();
+      const diff = day === 0 ? -6 : 1 - day;
+      d.setDate(d.getDate() + diff);
+      return d;
+    }
+
+    function weeklyTotal(date) {
+      const monday = mondayOf(date);
+      let total = 0;
+      for (let i = 0; i < 7; i++) {
+        const d = new Date(monday);
+        d.setDate(monday.getDate() + i);
+        total += scoreForDay(dateKey(d));
+      }
+      return total;
+    }
+
+    function totalXp() {
+      return state.xp.reduce((sum, entry) => sum + Number(entry.points || 0), 0);
+    }
+
+    function rankForScore(score) {
+      if (score >= 100) return ["👑 Perfect Day", "Mission complete. Enjoy your evening without guilt."];
+      if (score >= 80) return ["🥇 Gold Day", "You won the day. Anything else is bonus."];
+      if (score >= 60) return ["🥈 Silver Day", "Strong progress. Focus only on the next checkpoint."];
+      if (score >= 40) return ["🥉 Bronze Day", "Solid progress. Keep collecting points."];
+      if (score >= 20) return ["🔥 Momentum", "The day is moving. Next objective only."];
+      return ["🎮 Start", "First mission: collect 10 points. Focus only on the next checkpoint."];
+    }
+
+    function rewardFor(total) {
+      if (total >= 480) return "👑 Day-off adventure unlocked: camping, day trip, or a full fun day.";
+      if (total >= 450) return "💎 Bigger activity unlocked: bowling, arcade, outdoor activity + dinner.";
+      if (total >= 400) return "🥇 Gold reward unlocked: dinner, movie theatre, or a good outing.";
+      if (total >= 350) return "🥈 Silver reward unlocked: movie + favourite food.";
+      if (total >= 300) return "🥉 Bronze reward unlocked: favourite snack, dessert, or coffee.";
+      return `🎯 ${Math.max(0, 300 - total)} points until your first weekly reward.`;
+    }
+
+    function renderWeek() {
+      weekGrid.innerHTML = "";
+      const monday = mondayOf(selectedDate);
+      const todayKey = dateKey(startOfToday());
+      const names = ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
+
+      for (let i = 0; i < 7; i++) {
+        const d = new Date(monday);
+        d.setDate(monday.getDate() + i);
+        const key = dateKey(d);
+        const div = document.createElement('div');
+        div.className = "day" + (key === todayKey ? " today" : "");
+        div.innerHTML = `<div class="dname">${names[i]}</div><div class="dscore">${scoreForDay(key)}</div>`;
+        weekGrid.appendChild(div);
+      }
+    }
+
+    function renderXpHistory() {
+      xpHistory.innerHTML = "";
+      const recent = [...state.xp].slice(-5).reverse();
+      if (!recent.length) {
+        xpHistory.innerHTML = '<div class="tiny">No Exit XP yet. Your first application or project session starts the escape meter.</div>';
+        return;
+      }
+      recent.forEach(entry => {
+        const row = document.createElement('div');
+        row.className = 'history-row';
+        row.innerHTML = `<span>${entry.label}</span><strong>+${entry.points} XP</strong>`;
+        xpHistory.appendChild(row);
+      });
+    }
+
+    function render() {
+      const key = dateKey(selectedDate);
+      const day = ensureDay(key);
+
+      tasks.forEach(task => {
+        const checked = !!day.tasks[task.dataset.key];
+        task.checked = checked;
+        task.closest('.task').classList.toggle('checked', checked);
+      });
+
+      const score = scoreForDay(key);
+      const weekly = weeklyTotal(selectedDate);
+      const [rank, msg] = rankForScore(score);
+
+      todayScore.textContent = `${score} / 100`;
+      weeklyScore.textContent = `${weekly} / 500`;
+      exitXp.textContent = `${totalXp()} XP`;
+      progressBar.style.width = `${Math.min(100, score)}%`;
+      rankText.textContent = rank;
+      motivationText.textContent = msg;
+      rewardText.textContent = rewardFor(weekly);
+      todayLabel.textContent = selectedDate.toLocaleDateString(undefined, {
+        weekday: 'long', month: 'short', day: 'numeric'
+      });
+
+      renderWeek();
+      renderXpHistory();
+    }
+
+    tasks.forEach(task => {
+      task.addEventListener('change', () => {
+        const key = dateKey(selectedDate);
+        const day = ensureDay(key);
+        day.tasks[task.dataset.key] = task.checked;
+        saveState();
+        render();
+      });
+    });
+
+    addXp.addEventListener('click', () => {
+      const option = xpAction.options[xpAction.selectedIndex];
+      state.xp.push({
+        id: Date.now(),
+        date: dateKey(startOfToday()),
+        label: option.textContent.replace(/\s*\(\+\d+\)\s*$/, ''),
+        points: Number(option.value)
+      });
+      saveState();
+      render();
+    });
+
+    document.getElementById('prevDay').addEventListener('click', () => {
+      selectedDate.setDate(selectedDate.getDate() - 1);
+      render();
+    });
+
+    document.getElementById('nextDay').addEventListener('click', () => {
+      selectedDate.setDate(selectedDate.getDate() + 1);
+      render();
+    });
+
+    document.getElementById('todayBtn').addEventListener('click', () => {
+      selectedDate = startOfToday();
+      render();
+    });
+
+    document.getElementById('resetDay').addEventListener('click', () => {
+      const key = dateKey(selectedDate);
+      if (confirm(`Reset all checklist data for ${key}?`)) {
+        delete state.days[key];
+        saveState();
+        render();
+      }
+    });
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./service-worker.js').catch(() => {});
+      });
+    }
+
+    render();
+  </script>
+</body>
+</html>
